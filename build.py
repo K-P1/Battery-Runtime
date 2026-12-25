@@ -1,12 +1,16 @@
 # Path: build.py
 # Purpose: Assemble standalone Android manifest, DEX wrapper and signed APK without SDK
-# Last changed: 2026-12-25, bump APK to version 1.3 with existing signing identity
-import struct as s, hashlib, zlib, zipfile, pathlib, subprocess
+# Last changed: 2026-12-25, package version 1.5 artifacts into a versioned output folder
+import struct as s, hashlib, zlib, zipfile, pathlib, subprocess, shutil
 from cryptography.hazmat.primitives.serialization import pkcs12, Encoding, PublicFormat
 from cryptography.hazmat.primitives.asymmetric import padding
 from cryptography.hazmat.primitives import hashes
 
 P = pathlib.Path(__file__).parent
+VERSION = "1.5"
+VERSION_CODE = 6
+OUTPUT = P / "dist" / f"v{VERSION}"
+OUTPUT.mkdir(parents=True, exist_ok=True)
 u16 = lambda *x: s.pack("<" + "H" * len(x), *x)
 u32 = lambda *x: s.pack("<" + "I" * len(x), *x)
 u64 = lambda x: s.pack("<Q", x)
@@ -32,6 +36,7 @@ B = "Landroid/os/Bundle;"
 W = "Landroid/webkit/WebView;"
 S = "Landroid/webkit/WebSettings;"
 VIEW = "Landroid/view/View;"
+WINDOW = "Landroid/view/Window;"
 STR = "Ljava/lang/String;"
 APP = "Lcom/batteryrun/offline/MainActivity;"
 # method tuple: declaring class, name, return type, argument types
@@ -39,7 +44,11 @@ methods = [
     (A, "<init>", "V", ()),
     (A, "onCreate", "V", (B,)),
     (A, "requestWindowFeature", "Z", ("I",)),
+    (A, "getWindow", WINDOW, ()),
     (A, "setContentView", "V", (VIEW,)),
+    (WINDOW, "setNavigationBarColor", "V", ("I",)),
+    (WINDOW, "setStatusBarColor", "V", ("I",)),
+    (WINDOW, "getDecorView", VIEW, ()),
     (W, "<init>", "V", (C,)),
     (W, "getSettings", S, ()),
     (W, "loadUrl", "V", (STR,)),
@@ -47,6 +56,7 @@ methods = [
     (S, "setDomStorageEnabled", "V", ("Z",)),
     (S, "setAllowFileAccess", "V", ("Z",)),
     (S, "setAllowContentAccess", "V", ("Z",)),
+    (VIEW, "setSystemUiVisibility", "V", ("I",)),
     (APP, "<init>", "V", ()),
     (APP, "onCreate", "V", (B,)),
 ]
@@ -124,8 +134,16 @@ ctor = code(1, 1, 1, invoke(0x70, (A, "<init>", "V", ()), [0]) + [0x0E])
 ops = []
 ops += invoke(0x6F, (A, "onCreate", "V", (B,)), [3, 4])
 ops += const4(2, 1) + invoke(0x6E, (A, "requestWindowFeature", "Z", ("I",)), [3, 2])
+ops += invoke(0x6E, (A, "getWindow", WINDOW, ()), [3]) + [0x010C]
+ops += const4(2, 0)
+ops += invoke(0x6E, (WINDOW, "setStatusBarColor", "V", ("I",)), [1, 2])
+ops += invoke(0x6E, (WINDOW, "setNavigationBarColor", "V", ("I",)), [1, 2])
+ops += invoke(0x6E, (WINDOW, "getDecorView", VIEW, ()), [1]) + [0x000C]
+ops += [0x0213, 0x0700]
+ops += invoke(0x6E, (VIEW, "setSystemUiVisibility", "V", ("I",)), [0, 2])
 ops += [0x22, ti[W]] + invoke(0x70, (W, "<init>", "V", (C,)), [0, 3])
 ops += invoke(0x6E, (W, "getSettings", S, ()), [0]) + [0x010C]
+ops += const4(2, 1)
 for meth in ["setJavaScriptEnabled", "setDomStorageEnabled"]:
     ops += invoke(0x6E, (S, meth, "V", ("Z",)), [1, 2])
 ops += const4(2, 0)
@@ -192,7 +210,7 @@ buf[32:112] = u32(
 )
 buf[12:32] = hashlib.sha1(buf[32:]).digest()
 buf[8:12] = u32(zlib.adler32(buf[12:]) & 0xFFFFFFFF)
-(P / "classes.dex").write_bytes(buf)
+(OUTPUT / "classes.dex").write_bytes(buf)
 # Android binary XML manifest. Attribute-name strings are mapped to Android framework resource IDs.
 attrs = {
     "label": 0x01010001,
@@ -214,7 +232,7 @@ other = [
     "manifest",
     "package",
     pkg,
-    "1.3",
+    VERSION,
     "uses-sdk",
     "application",
     "Battery Run",
@@ -294,7 +312,11 @@ body = (
     + nsnode(0x100)
     + start(
         "manifest",
-        [("package", pkg, False), ("versionCode", 4), ("versionName", "1.3")],
+        [
+            ("package", pkg, False),
+            ("versionCode", VERSION_CODE),
+            ("versionName", VERSION),
+        ],
     )
     + start("uses-sdk", [("minSdkVersion", 24), ("targetSdkVersion", 29)])
     + end("uses-sdk")
@@ -311,17 +333,28 @@ body = (
     + end("manifest")
     + nsnode(0x101)
 )
-(P / "AndroidManifest.xml").write_bytes(chunk(3, 8, b"", body))
+(OUTPUT / "AndroidManifest.xml").write_bytes(chunk(3, 8, b"", body))
 # Package and sign v1 plus APK Signature Scheme v2 using the same local key.
-unsigned = P / "unsigned.apk"
-signed = P / "v1.apk"
-final = P.parent / "Battery-Run-v1.3.apk"
-key = P / "local-signing.p12"
+unsigned = OUTPUT / f"Battery-Run-v{VERSION}-unsigned.apk"
+signed = OUTPUT / f"Battery-Run-v{VERSION}-v1.apk"
+final = OUTPUT / f"Battery-Run-v{VERSION}.apk"
+key = OUTPUT / "local-signing.p12"
 pw = "battery-run-local-build"
+
+# Reuse the existing local signing identity when migrating from the old layout
+# or when building a later versioned output folder.
+if not key.exists():
+    candidates = [P / "local-signing.p12"]
+    candidates += sorted((P / "dist").glob("v*/local-signing.p12"), reverse=True)
+    for source_key in candidates:
+        if source_key.exists() and source_key != key:
+            shutil.copy2(source_key, key)
+            break
+
 with zipfile.ZipFile(unsigned, "w", zipfile.ZIP_DEFLATED) as z:
     for name, path in [
-        ("AndroidManifest.xml", P / "AndroidManifest.xml"),
-        ("classes.dex", P / "classes.dex"),
+        ("AndroidManifest.xml", OUTPUT / "AndroidManifest.xml"),
+        ("classes.dex", OUTPUT / "classes.dex"),
         ("assets/index.html", P / "index.html"),
         ("assets/style.css", P / "style.css"),
         ("assets/app.js", P / "app.js"),

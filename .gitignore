@@ -1,1 +1,5 @@
 tools/
+*.apk
+local-signing.p12
+classes.dex
+AndroidManifest.xml

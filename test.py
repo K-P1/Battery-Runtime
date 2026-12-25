@@ -1,19 +1,23 @@
 # Path: test.py
 # Purpose: Browser regression tests for Battery Run
-# Last changed: 2026-12-25, verify discharge sliders, direct charging readings, solar load allocation and migration
+# Last changed: 2026-12-25, verify number inputs, revised sliders, direct charging readings and migration
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 from math import floor
 import json
+import os
+import shutil
 
 p = Path(__file__).parent
 html_template = (p / "index.html").read_text(encoding="utf-8")
 css = (p / "style.css").read_text(encoding="utf-8")
 javascript = (p / "app.js").read_text(encoding="utf-8")
 with sync_playwright() as pw:
-    b = pw.chromium.launch(
-        executable_path="/usr/bin/chromium", headless=True, args=["--no-sandbox"]
-    )
+    executable = os.environ.get("PLAYWRIGHT_CHROMIUM") or shutil.which("chromium")
+    if not executable:
+        edge = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
+        executable = str(edge) if edge.exists() else None
+    b = pw.chromium.launch(executable_path=executable, headless=True, args=["--no-sandbox"])
     page = b.new_page(
         viewport={"width": 393, "height": 852},
         is_mobile=True,
@@ -70,9 +74,6 @@ with sync_playwright() as pw:
     def soc(t):
         page.locator("[data-soc=" + t + "]").click()
 
-    def preset(id, value):
-        page.locator(f'[data-preset="{id}"][data-value="{value}"]').click()
-
     def duration(load, health=100, eff=90, idle=0, soc=100, dod=50):
         cap = 220 * health / 100
         draw = (load / (eff / 100) + idle) / 48
@@ -83,12 +84,22 @@ with sync_playwright() as pw:
     assert txt("soc") == "75%"
     assert page.locator("#dod").get_attribute("type") == "range"
     assert page.locator("#eff").get_attribute("type") == "range"
-    assert page.locator("#voltage").get_attribute("type") == "range"
+    assert page.locator("#voltage").get_attribute("type") == "number"
     assert page.locator("#manual").get_attribute("type") == "range"
     assert page.locator("#runPanel [data-preset]").count() == 0
+    for control in ["amps", "target", "chargeEff", "health", "idle"]:
+        assert page.locator(f'[data-preset="{control}"]').count() == 0
+    assert page.locator("#target").get_attribute("type") == "range"
+    assert page.locator("#target").get_attribute("step") == "25"
+    assert page.locator("#chargeEff").get_attribute("min") == "80"
+    assert page.locator("#chargeEff").get_attribute("max") == "99"
+    assert page.locator("#health").get_attribute("step") == "5"
+    assert page.locator("#idle").get_attribute("type") == "range"
+    assert page.locator("#idle").get_attribute("max") == "100"
+    assert page.locator("#idle").get_attribute("step") == "5"
     val("voltage", 44.16)
     assert txt("soc") == "25%"
-    assert "Low voltage" in txt("voltageHint")
+    assert page.locator("#voltageHint").count() == 0
     soc("rest")
     assert txt("soc") == "75%"
     val("voltage", 48.41)
@@ -97,7 +108,7 @@ with sync_playwright() as pw:
     assert page.locator("#voltage").input_value() == "44.16"
     val("voltage", 50.4)
     assert txt("soc") == "100%"
-    assert "Very high" in txt("voltageHint")
+    assert page.locator("#voltageHint").count() == 0
     soc("rest")
     assert page.locator("#voltage").input_value() == "48.41"
     soc("manual")
@@ -118,12 +129,12 @@ with sync_playwright() as pw:
         assert txt("rateLabel") == label
         assert txt("hero") == duration(load), (load, txt("hero"), duration(load))
     assert "19% estimated" in txt("rateDetail"), txt("rateDetail")
-    preset("health", 80)
+    val("health", 80)
     assert txt("hero") == duration(2000, 80)
-    preset("idle", 50)
+    val("idle", 50)
     assert txt("hero") == duration(2000, 80, idle=50)
-    preset("idle", 0)
-    preset("health", 100)
+    val("idle", 0)
+    val("health", 100)
     val("load", 500)
     val("eff", 99)
     assert txt("hero") == duration(500, eff=99)
@@ -173,9 +184,9 @@ with sync_playwright() as pw:
     assert txt("chargePower") == "368 W into battery"
     val("chargeV", 54.4)
     val("house", 302)
-    preset("idle", 50)
+    val("idle", 50)
     assert txt("chargePower") == "477 W into battery"
-    preset("idle", 0)
+    val("idle", 0)
     val("limit", 5)
     assert txt("m1") == "5.0 A"
     val("limit", 22)

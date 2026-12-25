@@ -189,7 +189,7 @@ function time(h) {
 }
 const set = (id, v) => ($(id).textContent = v),
   show = (id, on) => ($(id).hidden = !on),
-  fmt = (x, d = 1) => (Number.isFinite(x) ? x.toFixed(d) : "â€”");
+  fmt = (x, d = 1) => (Number.isFinite(x) ? x.toFixed(d) : "—");
 function result(hero, sub, l1, v1, l2, v2, w = "") {
   set("hero", hero);
   set("resultSub", sub);
@@ -210,43 +210,6 @@ const loadOptions = [
 ];
 const presetOptions = {
   house: [[0, "0 W", "No load"], ...loadOptions],
-  health: [
-    [100, "100%", "Rated capacity"],
-    [90, "90%", "Slight loss"],
-    [80, "80%", "Reduced"],
-    [60, "60%", "Degraded"],
-    [40, "40%", "Severe loss"],
-    [20, "20%", "Very low"],
-  ],
-  idle: [
-    [0, "0 W", "Not added"],
-    [25, "25 W", "Low"],
-    [50, "50 W", "Medium"],
-    [75, "75 W", "High"],
-    [100, "100 W", "Very high"],
-  ],
-  amps: [
-    [5, "5 A", "Slow"],
-    [10, "10 A", "Light"],
-    [15, "15 A", "Moderate"],
-    [20, "20 A", "Bulk"],
-    [22, "22 A", "Reference"],
-    [25, "25 A", "Above guidance"],
-  ],
-  target: [
-    [50, "50%", "Half"],
-    [75, "75%", "High"],
-    [80, "80%", "Bulk target"],
-    [90, "90%", "Near full"],
-    [100, "100%", "Full"],
-  ],
-  chargeEff: [
-    [70, "70%", "Low"],
-    [80, "80%", "Fair"],
-    [90, "90%", "Default"],
-    [95, "95%", "High"],
-    [100, "100%", "Ideal"],
-  ],
   conversion: [
     [70, "70%", "Low"],
     [80, "80%", "Fair"],
@@ -292,38 +255,11 @@ function updatePresets() {
     );
 }
 function voltageGuidance(v, soc, valid) {
-  const hint = $("voltageHint");
-  let level = "",
-    detail = "";
-  if (!valid) {
-    level = "Check voltage";
-    detail = "Enter a valid pre-charge reading.";
-  } else if (soc >= 95) {
-    level = "Very high / near full";
-    detail = "High estimated charge.";
-  } else if (soc >= 75) {
-    level = "High voltage";
-    detail = "Plenty of charge estimated.";
-  } else if (soc >= 50) {
-    level = "Medium voltage";
-    detail = "Approaching the usual daily reserve.";
-  } else if (soc >= 25) {
-    level = "Low voltage";
-    detail = "Below the usual 50% reserve. Recharge soon.";
-  } else {
-    level = "Very low voltage";
-    detail = "Recharge promptly; avoid deep discharge.";
-  }
-  hint.classList.toggle("low", !valid || soc < 50);
-  hint.textContent = "";
-  const strong = document.createElement("strong");
-  strong.textContent = level;
-  hint.append(strong, document.createTextNode(" Â· " + detail));
   set(
     "voltageGuide",
     socMode === "load"
-      ? "Under load: high â‰¥48.24 V; medium 46.32â€“48.24 V; low below 46.32 V; very low below 44.16 V. Heavy loads pull voltage down."
-      : "Resting: high â‰¥49.74 V; medium 48.41â€“49.74 V; low below 48.41 V; very low below about 46.95 V.",
+      ? "Under load: high ≥48.24 V; medium 46.32–48.24 V; low below 46.32 V; very low below 44.16 V. Heavy loads pull voltage down."
+      : "Resting: high ≥49.74 V; medium 48.41–49.74 V; low below 48.41 V; very low below about 46.95 V.",
   );
 }
 function render() {
@@ -366,7 +302,7 @@ function render() {
     soc = NaN;
     validSoc = false;
   }
-  set("soc", validSoc ? Math.round(soc) + "%" : "â€”");
+  set("soc", validSoc ? Math.round(soc) + "%" : "—");
   $("socFill").style.width = (validSoc ? soc : 0) + "%";
   $("reserveMarker").style.left = 100 - n("dod") + "%";
   $("reserveMarker").hidden = tab !== "run";
@@ -437,7 +373,7 @@ function render() {
       "rateDetail",
       rateValid
         ? fmt(draw) +
-            " A battery draw Â· " +
+            " A battery draw · " +
             Math.round((1 - factor) * 100) +
             "% estimated capacity reduction from discharge speed."
         : "Enter load, efficiency, health and idle draw to calculate.",
@@ -447,9 +383,9 @@ function render() {
         "Check inputs",
         "Enter a valid SoC and load.",
         "Usable AC energy",
-        "â€”",
+        "—",
         "Battery draw",
-        "â€”",
+        "—",
       );
       return;
     }
@@ -466,7 +402,7 @@ function render() {
             : "";
     result(
       usable === 0 ? "0 min" : draw === 0 ? "No load" : time(hours),
-      `To ${floor}% SoC reserve Â· ${Math.round(usable * 100)}% of effective capacity available`,
+      `To ${floor}% SoC reserve · ${Math.round(usable * 100)}% of effective capacity available`,
       "Usable AC energy",
       fmt(energy, 2) + " kWh",
       "Battery draw",
@@ -523,7 +459,7 @@ function render() {
   set(
     "chargeNote",
     method === "amps" || method === "watts"
-      ? "Direct battery readings already account for house load. Voltage Ã— amps gives charging watts; amps determine how fast Ah are restored."
+      ? "Direct battery readings already account for house load. Voltage × amps gives charging watts; amps determine how fast Ah are restored."
       : tab === "pv"
         ? "PV first supplies the entered AC load (including inverter losses and any added idle draw), then surplus charges the battery. Enter only the load supplied by PV if grid power is also present. Solar power varies throughout the day."
         : "AC assumes steady grid/generator power and that the entered household load is supplied by it.",
@@ -539,10 +475,10 @@ function render() {
     "powerDetail",
     source
       ? Number.isFinite(power)
-        ? `${fmt(sourcePower, 0)} W source âˆ’ ${fmt(loadDraw, 0)} W load draw = ${fmt(Math.max(0, sourcePower - loadDraw), 0)} W surplus before charger losses and current limit.`
+        ? `${fmt(sourcePower, 0)} W source − ${fmt(loadDraw, 0)} W load draw = ${fmt(Math.max(0, sourcePower - loadDraw), 0)} W surplus before charger losses and current limit.`
         : "Enter valid source, load, efficiency and voltage readings."
       : Number.isFinite(power)
-        ? `${fmt(volts)} V Ã— ${fmt(amps)} A = ${fmt(power, 0)} W. House load is already excluded.`
+        ? `${fmt(volts)} V × ${fmt(amps)} A = ${fmt(power, 0)} W. House load is already excluded.`
         : "Enter valid battery voltage and current.",
   );
   if (
@@ -557,9 +493,9 @@ function render() {
       "Check inputs",
       "Use a valid pre-charge SoC and inverter readings.",
       "Battery charge",
-      "â€”",
+      "—",
       "Capacity to restore",
-      "â€”",
+      "—",
     );
     return;
   }
@@ -596,7 +532,7 @@ function render() {
       ? "Target already reached."
       : amps <= 0
         ? "Increase available charging power or reduce household load."
-        : `To ${target}% SoC Â· ${$("taper").checked ? "with estimated absorption taper" : "constant-current estimate"}${$("taper").checked && slow > 0 ? " Â· ideal " + time(ideal) : ""}`;
+        : `To ${target}% SoC · ${$("taper").checked ? "with estimated absorption taper" : "constant-current estimate"}${$("taper").checked && slow > 0 ? " · ideal " + time(ideal) : ""}`;
   result(
     headline,
     sub,

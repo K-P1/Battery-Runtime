@@ -22,6 +22,18 @@ const $ = (id) => document.getElementById(id),
     "taper",
     "health",
     "idle",
+    "batteryType",
+    "batteryCount",
+    "batteryConnection",
+    "batteryNominalV",
+    "batteryAh",
+    "panelType",
+    "panelCount",
+    "panelConnection",
+    "panelVmp",
+    "panelImp",
+    "panelPower",
+    "usePanelStats",
   ];
 const defaults = Object.fromEntries(
   ids.map((id) => [
@@ -115,8 +127,8 @@ try {
         if (
           a.voltageByMode[k] !== "" &&
           Number.isFinite(v) &&
-          v >= 40 &&
-          v <= 52
+          v > 0 &&
+          v <= 1000
         )
           voltageByMode[k] = String(v);
       }
@@ -125,8 +137,8 @@ try {
       a.values &&
       a.values.voltage !== "" &&
       Number.isFinite(Number(a.values.voltage)) &&
-      Number(a.values.voltage) >= 40 &&
-      Number(a.values.voltage) <= 52
+      Number(a.values.voltage) > 0 &&
+      Number(a.values.voltage) <= 1000
     ) {
       voltageByMode[socMode] = String(Number(a.values.voltage));
     }
@@ -146,6 +158,35 @@ const n = (id) => {
     return Number(el.value);
   },
   clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function bankStats() {
+  const count = n("batteryCount"),
+    individualV = n("batteryNominalV"),
+    individualAh = n("batteryAh"),
+    series = $("batteryConnection").value === "series";
+  return {
+    count,
+    individualV,
+    individualAh,
+    voltage: series ? individualV * count : individualV,
+    capacity: series ? individualAh : individualAh * count,
+  };
+}
+function panelStats() {
+  const count = n("panelCount"),
+    vmp = n("panelVmp"),
+    imp = n("panelImp"),
+    ratedPower = n("panelPower"),
+    series = $("panelConnection").value === "series";
+  return {
+    count,
+    vmp,
+    imp,
+    power: count * ratedPower,
+    arrayVmp: series ? vmp * count : vmp,
+    arrayImp: series ? imp : imp * count,
+  };
+}
+const scaledCurve = (curve, scale) => curve.map(([v, soc]) => [v * scale, soc]);
 const loaded = [
     [42, 0],
     [44.16, 25],
@@ -254,16 +295,47 @@ function updatePresets() {
       ),
     );
 }
-function voltageGuidance(v, soc, valid) {
+function voltageGuidance(v, soc, valid, scale) {
   set(
     "voltageGuide",
     socMode === "load"
-      ? "Under load: high ≥48.24 V; medium 46.32–48.24 V; low below 46.32 V; very low below 44.16 V. Heavy loads pull voltage down."
-      : "Resting: high ≥49.74 V; medium 48.41–49.74 V; low below 48.41 V; very low below about 46.95 V.",
+      ? `Under load: high ≥${fmt(48.24 * scale, 2)} V; medium ${fmt(46.32 * scale, 2)}–${fmt(48.24 * scale, 2)} V; low below ${fmt(46.32 * scale, 2)} V; very low below ${fmt(44.16 * scale, 2)} V. Heavy loads pull voltage down.`
+      : `Resting: high ≥${fmt(49.74 * scale, 2)} V; medium ${fmt(48.41 * scale, 2)}–${fmt(49.74 * scale, 2)} V; low below ${fmt(48.41 * scale, 2)} V; very low below about ${fmt(46.95 * scale, 2)} V.`,
   );
 }
 function render() {
   updatePresets();
+  const bank = bankStats(),
+    panels = panelStats(),
+    bankScale = Number.isFinite(bank.voltage) && bank.voltage > 0 ? bank.voltage / 48 : 1;
+  $("voltage").min = (40 * bankScale).toFixed(2);
+  $("voltage").max = (52 * bankScale).toFixed(2);
+  $("chargeV").min = (40 * bankScale).toFixed(2);
+  $("chargeV").max = (62 * bankScale).toFixed(2);
+  set(
+    "bankTag",
+    Number.isFinite(bank.voltage) && Number.isFinite(bank.capacity)
+      ? `${fmt(bank.voltage, 0)}V / ${fmt(bank.capacity, 0)}Ah`
+      : "Bank not configured",
+  );
+  set("bankVoltageStat", `${fmt(bank.voltage)} V`);
+  set("bankCapacityStat", `${fmt(bank.capacity)} Ah`);
+  set("bankEnergyStat", `${fmt((bank.voltage * bank.capacity) / 1000, 2)} kWh`);
+  set("bankTypeStat", $("batteryType").selectedOptions[0]?.textContent || "Not configured");
+  set("panelPowerStat", `${fmt(panels.power, 0)} W`);
+  set("panelVmpStat", `${fmt(panels.arrayVmp)} V`);
+  set("panelImpStat", `${fmt(panels.arrayImp)} A`);
+  set("panelTypeStat", $("panelType").selectedOptions[0]?.textContent || "Not configured");
+  set(
+    "batteryConfigNote",
+    $("batteryType").value === "flooded"
+      ? "Series raises bank voltage; parallel raises bank Ah capacity."
+      : "Battery type is recorded, but voltage SoC estimates use the app's generic lead-acid curve.",
+  );
+  set(
+    "panelConfigNote",
+    `${panels.count} panel(s) in ${$("panelConnection").value} · ${$("usePanelStats").checked ? "calculated array power is used for Solar charge" : "Solar charge uses the manual source-power field"}.`,
+  );
   document
     .querySelectorAll("[data-tab]")
     .forEach((b) =>
@@ -295,10 +367,10 @@ function render() {
     soc =
       socMode === "manual"
         ? n("manual")
-        : interp(v, socMode === "load" ? loaded : rested),
+        : interp(v, scaledCurve(socMode === "load" ? loaded : rested, bankScale)),
     validSoc = Number.isFinite(soc);
   // Voltage on charge is deliberately not interpreted as full.
-  if (socMode !== "manual" && v > 52) {
+  if (socMode !== "manual" && v > 52 * bankScale) {
     soc = NaN;
     validSoc = false;
   }
@@ -312,16 +384,16 @@ function render() {
       : socMode === "rest"
         ? "Approximate SoC. Rest the battery for at least 6 hours, preferably 24, without charging or discharging."
         : "Approximate SoC. Heavy loads can make the battery voltage and estimated charge appear lower.";
-  if (socMode !== "manual" && v > 52)
+  if (socMode !== "manual" && v > 52 * bankScale)
     sn =
       "Voltage too high for discharge/rest estimation. Use a pre-charge reading or manual SoC.";
-  else if (socMode === "rest" && v < 46.03)
+  else if (socMode === "rest" && v < 46.03 * bankScale)
     sn += " Below 10% is extrapolated; recharge promptly.";
-  else if (socMode === "load" && v < 42)
+  else if (socMode === "load" && v < 42 * bankScale)
     sn += " Below the reference range; do not continue discharging.";
   set("socNote", sn);
-  if (socMode !== "manual") voltageGuidance(v, soc, validSoc);
-  let cap = (220 * n("health")) / 100,
+  if (socMode !== "manual") voltageGuidance(v, soc, validSoc, bankScale);
+  let cap = (bank.capacity * n("health")) / 100,
     eta = n("eff") / 100,
     floor = 100 - n("dod");
   set(
@@ -349,7 +421,7 @@ function render() {
             ? "Medium load: typical household use."
             : "Heavy load: expect greater voltage sag and reduced runtime.",
     );
-    let draw = (load / eta + idle) / 48,
+    let draw = (load / eta + idle) / bank.voltage,
       usable = validSoc ? Math.max(0, soc - floor) / 100 : NaN;
     const k = 1.15,
       factor =
@@ -391,7 +463,7 @@ function render() {
     }
     let hours = draw > 0 ? (cap * usable * factor) / draw : NaN;
     let energy =
-      draw > 0 ? (hours * load) / 1000 : (cap * 48 * usable * eta) / 1000;
+      draw > 0 ? (hours * load) / 1000 : (cap * bank.voltage * usable * eta) / 1000;
     let warn =
       usable === 0
         ? "Selected reserve already reached. Recharge rather than continue discharging."
@@ -446,7 +518,9 @@ function render() {
   else {
     sourcePower =
       method === "source"
-        ? n("sourceW")
+        ? tab === "pv" && $("usePanelStats").checked && Number.isFinite(panels.power)
+          ? panels.power
+          : n("sourceW")
         : n("srcV") * n("srcA") * (tab === "ac" ? n("pf") / 100 : 1);
     let load = n("house");
     loadDraw = tab === "pv" ? load / eta + n("idle") : load;
@@ -500,9 +574,10 @@ function render() {
     return;
   }
   let warnings = [];
-  if (amps > 22.01)
+  const guidanceAmps = bank.capacity / 10;
+  if (Number.isFinite(guidanceAmps) && amps > guidanceAmps + 0.01)
     warnings.push(
-      "Above 22A manufacturer guidance for a 220Ah bank. Verify your exact model and charger setting.",
+      `Above ${fmt(guidanceAmps, 1)}A guidance for this ${fmt(bank.capacity, 0)}Ah bank. Verify your exact model and charger setting.`,
     );
   if (source && raw <= 0)
     warnings.push(
@@ -543,13 +618,16 @@ function render() {
     warnings.join(" "),
   );
 }
-for (const id of ids)
-  $(id).addEventListener("input", () => {
+for (const id of ids) {
+  const update = () => {
     if (id === "voltage" && socMode !== "manual")
       voltageByMode[socMode] = $(id).value;
     render();
     store();
-  });
+  };
+  $(id).addEventListener("input", update);
+  $(id).addEventListener("change", update);
+}
 document.querySelectorAll("[data-tab]").forEach((b) =>
   b.addEventListener("click", () => {
     modeSave();

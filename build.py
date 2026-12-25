@@ -1,14 +1,14 @@
 # Path: build.py
 # Purpose: Assemble standalone Android manifest, DEX wrapper and signed APK without SDK
-# Last changed: 2026-12-25, package version 1.5 artifacts into a versioned output folder
+# Last changed: 2026-12-25, package version 1.6 artifacts into a versioned output folder
 import struct as s, hashlib, zlib, zipfile, pathlib, subprocess, shutil
 from cryptography.hazmat.primitives.serialization import pkcs12, Encoding, PublicFormat
 from cryptography.hazmat.primitives.asymmetric import padding
 from cryptography.hazmat.primitives import hashes
 
 P = pathlib.Path(__file__).parent
-VERSION = "1.5"
-VERSION_CODE = 6
+VERSION = "1.6"
+VERSION_CODE = 7
 OUTPUT = P / "dist" / f"v{VERSION}"
 OUTPUT.mkdir(parents=True, exist_ok=True)
 u16 = lambda *x: s.pack("<" + "H" * len(x), *x)
@@ -214,6 +214,7 @@ buf[8:12] = u32(zlib.adler32(buf[12:]) & 0xFFFFFFFF)
 # Android binary XML manifest. Attribute-name strings are mapped to Android framework resource IDs.
 attrs = {
     "label": 0x01010001,
+    "icon": 0x01010002,
     "name": 0x01010003,
     "exported": 0x01010010,
     "minSdkVersion": 0x0101020C,
@@ -266,6 +267,11 @@ resmap = chunk(0x180, 8, b"", u32(*(attrs[k] for k in keys)))
 line = 1
 
 
+class ResourceRef:
+    def __init__(self, value):
+        self.value = value
+
+
 def node(typ, body):
     return chunk(typ, 16, u32(line, NO), body)
 
@@ -277,7 +283,11 @@ def nsnode(typ):
 def attr(name, value, android=True):
     ni = xi[ns] if android else NO
     nai = xi[name]
-    if isinstance(value, bool):
+    if isinstance(value, ResourceRef):
+        raw = NO
+        dt = 0x01
+        d = value.value
+    elif isinstance(value, bool):
         raw = NO
         dt = 0x12
         d = 0xFFFFFFFF if value else 0
@@ -320,7 +330,14 @@ body = (
     )
     + start("uses-sdk", [("minSdkVersion", 24), ("targetSdkVersion", 29)])
     + end("uses-sdk")
-    + start("application", [("label", "Battery Run"), ("allowBackup", False)])
+    + start(
+        "application",
+        [
+            ("label", "Battery Run"),
+            ("icon", ResourceRef(0x0108001E)),
+            ("allowBackup", False),
+        ],
+    )
     + start("activity", [("name", ".MainActivity"), ("exported", True)])
     + start("intent-filter")
     + start("action", [("name", "android.intent.action.MAIN")])

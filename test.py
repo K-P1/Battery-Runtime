@@ -1,6 +1,6 @@
 # Path: test.py
 # Purpose: Browser regression tests for Battery Run
-# Last changed: 2026-12-25, verify number inputs, revised sliders, direct charging readings and migration
+# Last changed: 2026-12-25, verify advanced battery and solar system settings
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 from math import floor
@@ -58,6 +58,9 @@ with sync_playwright() as pw:
     def txt(id):
         return page.locator("#" + id).inner_text()
 
+    def content(id):
+        return page.locator("#" + id).text_content()
+
     def val(id, v):
         el = page.locator("#" + id)
         if el.get_attribute("type") == "range":
@@ -97,6 +100,28 @@ with sync_playwright() as pw:
     assert page.locator("#idle").get_attribute("type") == "range"
     assert page.locator("#idle").get_attribute("max") == "100"
     assert page.locator("#idle").get_attribute("step") == "5"
+    assert txt("bankTag") == "48V / 220Ah"
+    assert content("bankVoltageStat") == "48.0 V"
+    assert content("bankCapacityStat") == "220.0 Ah"
+    assert content("bankEnergyStat") == "10.56 kWh"
+    assert content("panelPowerStat") == "915 W"
+    assert content("panelVmpStat") == "190.0 V"
+    assert content("panelImpStat") == "4.8 A"
+    page.locator("#systemSettings summary").click()
+    page.locator("#batteryConnection").select_option("parallel")
+    val("batteryCount", 2)
+    val("batteryAh", 100)
+    assert txt("bankTag") == "12V / 200Ah"
+    assert txt("bankCapacityStat") == "200.0 Ah"
+    page.locator("#panelConnection").select_option("parallel")
+    assert txt("panelVmpStat") == "38.0 V"
+    assert txt("panelImpStat") == "24.0 A"
+    page.locator("#batteryConnection").select_option("series")
+    val("batteryCount", 4)
+    val("batteryAh", 220)
+    page.locator("#panelConnection").select_option("series")
+    assert txt("bankTag") == "48V / 220Ah"
+    assert txt("panelPowerStat") == "915 W"
     val("voltage", 44.16)
     assert txt("soc") == "25%"
     assert page.locator("#voltageHint").count() == 0
@@ -113,7 +138,7 @@ with sync_playwright() as pw:
     assert page.locator("#voltage").input_value() == "48.41"
     soc("manual")
     val("manual", 100)
-    page.locator("details").first.locator("summary").click()
+    page.locator("details").nth(1).locator("summary").click()
     assert txt("hero") == duration(500)
     assert txt("rateLabel") == "Medium load"
     assert "1% estimated" in txt("rateDetail")
@@ -243,7 +268,5 @@ with sync_playwright() as pw:
     assert txt("hero") == duration(800, 90, soc=60)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
-    print(
-        "PASS sliders, independent voltage memories, automatic load correction, numerical runtime, battery V/A, solar load/idle/limit, invalid input, mocked storage migration, layout and JS errors"
-    )
+    print("PASS controls, advanced system stats, runtime, charging, storage migration, layout and JS errors")
     b.close()

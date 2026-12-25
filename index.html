@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Path: index.html | Purpose: Offline battery runtime and charging calculator | Last changed: 2026-12-25, version 1.5 text and WebView fixes -->
+<!-- Path: index.html | Purpose: Offline battery runtime and charging calculator | Last changed: 2026-12-25, version 1.6 advanced system settings -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -8,7 +8,7 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="color-scheme" content="dark" />
-    <title>Battery Run 1.5</title>
+    <title>Battery Run 1.6</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -18,7 +18,7 @@
           <h1>Battery Run</h1>
           <small>Sumry 6.2 kW · Star Plus tubular</small>
         </div>
-        <span class="tag">48V / 220Ah</span>
+        <span id="bankTag" class="tag">48V / 220Ah</span>
       </header>
       <nav class="tabs" aria-label="Calculator mode">
         <button type="button" data-tab="run" aria-selected="true">
@@ -362,6 +362,184 @@
         >
         <p id="chargeNote" class="note"></p>
       </section>
+      <details id="systemSettings">
+        <summary>Advanced battery &amp; solar system</summary>
+        <p class="note">
+          Defaults match the current 48 V / 220 Ah bank and 915 W solar array.
+          Change these only when your actual hardware is different.
+        </p>
+        <h2>Battery bank</h2>
+        <div class="field">
+          <label for="batteryType">Battery type</label>
+          <select id="batteryType">
+            <option value="flooded">Flooded lead-acid</option>
+            <option value="agm">AGM lead-acid</option>
+            <option value="gel">Gel lead-acid</option>
+            <option value="lifepo4">LiFePO4</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="batteryCount">Number of batteries</label>
+            <input
+              id="batteryCount"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="64"
+              step="1"
+              value="4"
+            />
+          </div>
+          <div class="field">
+            <label for="batteryConnection">Connection</label>
+            <select id="batteryConnection">
+              <option value="series">Series</option>
+              <option value="parallel">Parallel</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="batteryNominalV">Individual nominal voltage</label>
+            <div class="unit">
+              <input
+                id="batteryNominalV"
+                type="number"
+                inputmode="decimal"
+                min="2"
+                max="60"
+                step="0.1"
+                value="12"
+              /><span>V</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="batteryAh">Individual capacity</label>
+            <div class="unit">
+              <input
+                id="batteryAh"
+                type="number"
+                inputmode="decimal"
+                min="1"
+                max="5000"
+                step="any"
+                value="220"
+              /><span>Ah</span>
+            </div>
+          </div>
+        </div>
+        <div class="metrics systemMetrics">
+          <div>
+            <small>Total bank voltage</small><strong id="bankVoltageStat">48 V</strong>
+          </div>
+          <div>
+            <small>Total bank capacity</small><strong id="bankCapacityStat">220 Ah</strong>
+          </div>
+          <div>
+            <small>Stored energy at 100%</small><strong id="bankEnergyStat">10.56 kWh</strong>
+          </div>
+          <div>
+            <small>Configured battery type</small><strong id="bankTypeStat">Flooded lead-acid</strong>
+          </div>
+        </div>
+        <p id="batteryConfigNote" class="note"></p>
+
+        <h2>Solar panel array</h2>
+        <div class="field">
+          <label for="panelType">Panel type</label>
+          <select id="panelType">
+            <option value="mono">Monocrystalline PV</option>
+            <option value="poly">Polycrystalline PV</option>
+            <option value="thinfilm">Thin-film PV</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="panelCount">Number of panels</label>
+            <input
+              id="panelCount"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="128"
+              step="1"
+              value="5"
+            />
+          </div>
+          <div class="field">
+            <label for="panelConnection">Connection</label>
+            <select id="panelConnection">
+              <option value="series">Series</option>
+              <option value="parallel">Parallel</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="panelVmp">Individual Vmp</label>
+            <div class="unit">
+              <input
+                id="panelVmp"
+                type="number"
+                inputmode="decimal"
+                min="1"
+                max="200"
+                step="any"
+                value="38"
+              /><span>V</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="panelImp">Individual Imp</label>
+            <div class="unit">
+              <input
+                id="panelImp"
+                type="number"
+                inputmode="decimal"
+                min="0.1"
+                max="50"
+                step="any"
+                value="4.8"
+              /><span>A</span>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="panelPower">Individual rated power</label>
+          <div class="unit">
+            <input
+              id="panelPower"
+              type="number"
+              inputmode="decimal"
+              min="1"
+              max="3000"
+              step="any"
+              value="183"
+            /><span>W</span>
+          </div>
+        </div>
+        <label class="inlineCheck"
+          ><input id="usePanelStats" type="checkbox" checked /> Use calculated
+          panel array power for Solar charge</label
+        >
+        <div class="metrics systemMetrics">
+          <div>
+            <small>Total array power</small><strong id="panelPowerStat">915 W</strong>
+          </div>
+          <div>
+            <small>Array Vmp</small><strong id="panelVmpStat">190 V</strong>
+          </div>
+          <div>
+            <small>Array Imp</small><strong id="panelImpStat">4.8 A</strong>
+          </div>
+          <div>
+            <small>Configured panel type</small><strong id="panelTypeStat">Monocrystalline PV</strong>
+          </div>
+        </div>
+        <p id="panelConfigNote" class="note"></p>
+      </details>
       <details>
         <summary>Battery health & advanced assumptions</summary>
         <div class="range">

@@ -1,8 +1,8 @@
-<!-- Path: README.md | Purpose: Standalone Battery Run source and rebuild instructions | Last changed: 2026-12-25, document v1.5 versioned build output -->
+<!-- Path: README.md | Purpose: Standalone Battery Run source and rebuild instructions | Last changed: 2026-12-25, document v1.6 versioned build output -->
 
-# Battery Run v1.5
+# Battery Run v1.6
 
-Standalone, offline battery runtime and charging calculator for a 48V 220Ah lead-acid battery bank. This archive contains the complete editable source of the v1.5 APK, not a patch to Aether.
+Standalone, offline battery runtime and charging calculator for a configurable battery bank and solar array. This archive contains the complete editable source of the v1.6 APK, not a patch to Aether.
 
 ## Files
 
@@ -29,7 +29,7 @@ python -m pip install -r requirements.txt
 python build.py
 ```
 
-The build script writes all generated artifacts to `dist/v1.5/`: the manifest, DEX, unsigned APK, signed v1 APK, final APK and local signing key. The Android app ID is `com.batteryrun.offline`, version code 6, minimum SDK 24, target SDK 29. For the next release, increase `VERSION` by `0.1` and `VERSION_CODE` by `1` in `build.py`.
+The build script writes all generated artifacts to `dist/v1.6/`: the manifest, DEX, unsigned APK, signed v1 APK, final APK and local signing key. The Android app ID is `com.batteryrun.offline`, version code 7, minimum SDK 24, target SDK 29. For the next release, increase `VERSION` by `0.1` and `VERSION_CODE` by `1` in `build.py`.
 
 When making a new release, update the visible HTML version, the version name and version code in `build.py` and the output filename. Increase the version code for upgrades.
 

@@ -1,101 +1,501 @@
 <!doctype html>
 <!-- Path: index.html | Purpose: Offline battery runtime and charging calculator | Last changed: 2026-12-25, restore discharge sliders and clarify battery-side and solar charging inputs -->
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="dark"><title>Battery Run 1.3</title><style>
-:root{font-family:system-ui,-apple-system,sans-serif;color:#eef3ef;background:#101714;color-scheme:dark;--green:#a8efb9;--muted:#a6b8ad;--line:#35463b;--card:#19251e;--warn:#ffcb82}*{box-sizing:border-box}body{margin:0}main{max-width:550px;margin:auto;padding:20px 16px 36px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}h1{font-size:25px;letter-spacing:-.7px;margin:0}h2{font-size:15px;margin:0 0 12px}p{margin:6px 0;line-height:1.45}small,.muted{color:var(--muted);font-size:12px;line-height:1.45}.tag{font-size:11px;padding:7px 9px;border:1px solid var(--line);border-radius:20px;white-space:nowrap;color:var(--green)}.tabs,.choices{display:flex;gap:6px;padding:4px;border:1px solid var(--line);border-radius:14px;background:#121c16;margin-bottom:12px}.tabs button,.choices button{flex:1;min-height:43px;border:0;background:none;color:var(--muted);border-radius:10px;font:inherit;font-weight:650;font-size:13px;padding:7px 5px}.tabs button[aria-selected=true],.choices button[aria-pressed=true]{color:#102217;background:var(--green)}.panel,.result,details{background:var(--card);border:1px solid var(--line);border-radius:17px;margin:12px 0;padding:15px}.result{background:#203729;border-color:#527a5c}.eyebrow{text-transform:uppercase;letter-spacing:1.2px;font-size:10px;color:#c4d5c8;font-weight:700}.hero{font-size:40px;font-weight:750;letter-spacing:-1.8px;color:var(--green);line-height:1.15;margin:6px 0}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:14px;border-top:1px solid #48634e;padding-top:12px}.metrics strong{display:block;font-size:19px;font-variant-numeric:tabular-nums;margin-top:3px}.track{height:9px;background:#405448;border-radius:8px;overflow:hidden;margin:12px 0 4px;position:relative}.track>div{height:100%;background:var(--green);width:0}.track i{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:50%}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin:12px 0}.field label,.range label{display:block;font-size:13px;font-weight:650;margin:0 0 6px}.unit{position:relative}.unit span{position:absolute;right:12px;top:13px;font-size:13px;color:var(--muted);pointer-events:none}input[type=number],select{width:100%;min-height:46px;border:1px solid var(--line);background:#101a14;color:#eef3ef;font:inherit;font-size:17px;padding:9px 11px;border-radius:10px;outline:none}input[type=number]{padding-right:45px}select{font-size:14px}input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}input[type=range]{width:100%;height:32px;accent-color:#a8efb9;margin:0}.range{margin:15px 0}.range label{display:flex;justify-content:space-between;align-items:center}.range output{font-variant-numeric:tabular-nums;color:var(--green);font-size:16px}.ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}.presets{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.presets button,.reset{background:#25372a;border:1px solid #425947;border-radius:9px;padding:10px;color:#dce9df;font:inherit;font-size:12px;min-height:40px}.warn{color:var(--warn);font-size:12px;margin-top:10px;line-height:1.45}.note{color:var(--muted);font-size:12px;line-height:1.5}details summary{font-weight:650;font-size:13px;cursor:pointer;min-height:28px;display:list-item}details[open] summary{margin-bottom:9px}.hidden,[hidden]{display:none!important}footer{font-size:11px;color:var(--muted);line-height:1.6;padding:4px 2px}button{cursor:pointer}button:active{opacity:.8}.socLine{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.socLine strong{font-size:24px;color:var(--green)}.status{font-size:12px;margin-top:8px;color:var(--warn)}.subheading{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.5px;margin:14px 0 0}.inlineCheck{display:flex;gap:9px;align-items:center;margin:12px 0;font-size:13px}.inlineCheck input{width:19px;height:19px;accent-color:var(--green)}@media(max-width:340px){main{padding:12px 10px}.hero{font-size:33px}.row{gap:6px}.tag{font-size:10px}} 
-
-.presetGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 10px}.presetGrid button{min-width:0;min-height:55px;padding:7px 4px;border:1px solid #425947;border-radius:10px;background:#25372a;color:#eef3ef;font:inherit;line-height:1.25;text-align:center}.presetGrid button strong{display:block;font-size:14px;font-weight:700}.presetGrid button small{display:block;font-size:11px;color:#b7c8bb;margin-top:3px;overflow-wrap:anywhere}.presetGrid button[aria-pressed=true]{background:var(--green);color:#102217;border-color:var(--green)}.presetGrid button[aria-pressed=true] small{color:#294b32}.customLabel{display:block;color:var(--muted);font-size:11px;margin:3px 0 5px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:7px 0}.voltageHint{padding:9px 10px;background:#111c15;border:1px solid var(--line);border-radius:9px}.voltageHint strong{color:var(--green)}.voltageHint.low strong{color:var(--warn)}.range .unit input{font-size:15px}.range .unit{margin-bottom:5px}@media(max-width:340px){.presetGrid{gap:5px}.presetGrid button strong{font-size:13px}}
-</style></head><body><main>
-<header><div><h1>Battery Run</h1><small>Sumry 6.2 kW · Star Plus tubular</small></div><span class="tag">48V / 220Ah</span></header>
-<nav class="tabs" aria-label="Calculator mode"><button type="button" data-tab="run" aria-selected="true">Runtime</button><button type="button" data-tab="ac" aria-selected="false">AC charge</button><button type="button" data-tab="pv" aria-selected="false">Solar charge</button></nav>
-<section class="result" aria-live="polite" aria-atomic="true"><div id="resultLabel" class="eyebrow">Estimated backup remaining</div><div id="hero" class="hero">...</div><div id="resultSub" class="note"></div><div class="metrics"><div><small id="m1Label">Usable AC energy</small><strong id="m1">...</strong></div><div><small id="m2Label">Battery draw</small><strong id="m2">...</strong></div></div><div id="resultWarning" class="warn" hidden></div></section>
-<section class="panel"><h2>Current battery charge</h2><div class="choices" aria-label="State of charge source"><button type="button" data-soc="load" aria-pressed="true">Discharging</button><button type="button" data-soc="rest" aria-pressed="false">Resting</button><button type="button" data-soc="manual" aria-pressed="false">Known %</button></div>
-<div id="voltageField" class="range"><label for="voltage">Battery voltage <output id="voltageOut"></output></label><input id="voltage" type="range" min="40" max="52" step="0.01" value="48.24"><div class="ends"><span>40 V · very low</span><span>52 V · high</span></div><div id="voltageHint" class="hint voltageHint"></div><p id="voltageGuide" class="hint"></p><small>Use battery voltage before charging, not PV or charging voltage.</small></div>
-<div id="manualField" class="range" hidden><label for="manual">Known state of charge <output id="manualOut"></output></label><input id="manual" type="range" min="0" max="100" step="1" value="75"><div class="ends"><span>0% · empty</span><span>100% · full</span></div></div>
-<div class="socLine"><small>Estimated state of charge</small><strong id="soc">75%</strong></div><div class="track" role="presentation"><div id="socFill"></div><i id="reserveMarker"></i></div><div class="ends"><span>0% empty</span><span>100% full</span></div><p id="socNote" class="note"></p></section>
-<section id="runPanel" class="panel"><h2>Discharge settings</h2><div class="field"><label for="load">Average AC appliance load</label><div class="unit"><input id="load" type="number" inputmode="decimal" min="0" max="6200" step="any" value="500"><span>W</span></div><p id="loadHint" class="hint"></p></div>
-<div class="range"><label for="dod">Maximum depth of discharge <output id="dodOut"></output></label><input id="dod" type="range" min="20" max="100" step="1" value="50"><div class="ends"><span>20% · shallow</span><span>100% · deep</span></div></div><div id="dodWarning" class="warn" hidden></div><div class="range"><label for="eff">Inverter efficiency <output id="effOut"></output></label><input id="eff" type="range" min="80" max="99" step="1" value="90"><div class="ends"><span>80% · more losses</span><span>99% · fewer losses</span></div></div><p id="reserveNote" class="note"></p></section>
-<section id="chargePanel" class="panel" hidden><h2 id="chargeTitle">AC charge inputs</h2><div class="field"><label for="chargeMethod">Inverter reading available</label><select id="chargeMethod"><option value="amps">Battery charging voltage + current (V / A)</option><option value="watts">Battery charging power (W)</option><option value="source">Source power (W)</option><option value="vi">Source voltage × current</option></select></div>
-<div id="ampsField" class="field"><label for="amps">Net DC current into battery</label><div class="presetGrid" id="ampsPresets" role="group" aria-label="Charging current presets"></div><span class="customLabel">Or enter the actual charging current</span><div class="unit"><input id="amps" type="number" inputmode="decimal" min="0" max="120" step="any" value="22"><span>A</span></div><small>Enter the amps shown beside the battery icon, not grid or PV current. Use a representative bulk-stage current for a full recharge estimate.</small></div>
-<div id="wattsField" class="field" hidden><label for="batWatts">Net DC power into battery</label><div class="unit"><input id="batWatts" type="number" inputmode="decimal" min="0" max="7500" step="any" value="1100"><span>W</span></div></div>
-<div id="sourceFields" hidden><div id="sourceWField" class="field"><label id="sourceWLabel" for="sourceW">Total source power</label><div class="unit"><input id="sourceW" type="number" inputmode="decimal" min="0" max="15000" step="any" value="915"><span>W</span></div></div><div id="viFields" class="row" hidden><div class="field"><label id="srcVLabel" for="srcV">Source voltage</label><div class="unit"><input id="srcV" type="number" inputmode="decimal" min="0" max="600" step="any" value="190"><span>V</span></div></div><div class="field"><label id="srcALabel" for="srcA">Source current</label><div class="unit"><input id="srcA" type="number" inputmode="decimal" min="0" max="100" step="any" value="4.8"><span>A</span></div></div></div><div id="pfField" class="range" hidden><label for="pf">AC input power factor <output id="pfOut"></output></label><div class="presetGrid" id="pfPresets" role="group" aria-label="pf presets"></div><span class="customLabel">Or enter an exact value</span><div class="unit"><input id="pf" type="number" inputmode="decimal" min="50" max="100" step="1" value="95"><span>%</span></div></div><div class="field"><label for="house">AC load supplied by this source (W)</label><div class="presetGrid" id="housePresets" role="group" aria-label="House load presets"></div><span class="customLabel">Or enter an exact wattage</span><div class="unit"><input id="house" type="number" inputmode="decimal" min="0" max="6200" step="any" value="302"><span>W</span></div></div><div class="range"><label for="conversion">Source-to-battery conversion efficiency <output id="conversionOut"></output></label><div class="presetGrid" id="conversionPresets" role="group" aria-label="conversion presets"></div><span class="customLabel">Or enter an exact value</span><div class="unit"><input id="conversion" type="number" inputmode="decimal" min="70" max="99" step="1" value="90"><span>%</span></div></div><div class="field"><label for="limit">Configured battery charging limit</label><div class="unit"><input id="limit" type="number" inputmode="decimal" min="0" max="120" step="any" value="22"><span>A</span></div></div></div>
-<div id="chargeVField" class="field" hidden><label for="chargeV">Battery charging voltage (DC)</label><div class="unit"><input id="chargeV" type="number" inputmode="decimal" min="40" max="62" step="any" value="54.4"><span>V</span></div><small>Enter voltage beside the battery icon while charging. This is not your starting SoC voltage.</small></div>
-<div id="chargePowerBreakdown" class="voltageHint" aria-live="polite"><strong id="chargePower"></strong><p class="hint" id="powerDetail"></p></div><div class="range"><label for="target">Target state of charge <output id="targetOut"></output></label><div class="presetGrid" id="targetPresets" role="group" aria-label="target presets"></div><span class="customLabel">Or enter an exact value</span><div class="unit"><input id="target" type="number" inputmode="decimal" min="20" max="100" step="1" value="100"><span>%</span></div></div><div class="range"><label for="chargeEff">Battery charge (Ah) efficiency <output id="chargeEffOut"></output></label><div class="presetGrid" id="chargeEffPresets" role="group" aria-label="chargeEff presets"></div><span class="customLabel">Or enter an exact value</span><div class="unit"><input id="chargeEff" type="number" inputmode="decimal" min="70" max="100" step="1" value="90"><span>%</span></div></div><label class="inlineCheck"><input id="taper" type="checkbox" checked> Allow for slower charging near full (use bulk current)</label><small>For a reading already in absorption (for example 58.4 V), current may be falling. A single live reading cannot reliably predict the remaining time; the taper option assumes a representative bulk current.</small><p id="chargeNote" class="note"></p></section>
-<details><summary>Battery health & advanced assumptions</summary><div class="range"><label for="health">Battery health (remaining capacity) <output id="healthOut"></output></label><div class="presetGrid" id="healthPresets" role="group" aria-label="health presets"></div><small>How much energy the batteries can still store when fully charged.</small><span class="customLabel">Or enter an exact value</span><div class="unit"><input id="health" type="number" inputmode="decimal" min="20" max="100" step="1" value="100"><span>%</span></div></div><div id="rateField" class="field"><h2>Discharge speed · automatic</h2><div class="voltageHint" aria-live="polite"><strong id="rateLabel"></strong><p id="rateDetail" class="hint"></p></div><div class="hint">Light: 0–399 W · Medium: 400–999 W · Heavy: 1,000 W and above. The estimate automatically adjusts to actual battery current. No setting needed.</div></div><div class="field"><label for="idle">Additional inverter idle draw (DC)</label><div class="presetGrid" id="idlePresets" role="group" aria-label="Idle draw presets"></div><span class="customLabel">Or enter measured idle draw</span><div class="unit"><input id="idle" type="number" inputmode="decimal" min="0" max="250" step="any" value="0"><span>W</span></div><small>Set only if not already included in efficiency.</small></div><button id="reset" class="reset">Reset saved settings</button></details>
-<details><summary>How estimates work</summary><p class="note"><strong>Runtime:</strong> Counts the charge above your chosen reserve, then accounts for battery health, inverter losses and faster draining under heavy loads.</p><p class="note"><strong>Battery charge:</strong> Voltage gives an approximate percentage. Heavy loads lower the reading. Rest for at least 6 hours for a resting reading; do not use charging voltage.</p><p class="note"><strong>Recharge:</strong> Uses net charging current and the charge needed. The final part of charging is slower. Solar time assumes steady sunlight.</p><p class="note">Based on a 48V 220Ah bank, generic flooded lead-acid voltage curves and an assumed C20 rating and Peukert exponent of 1.15. Actual runtime may be shorter.</p></details>
-<footer>Offline calculator · Inputs stay on this device where local storage is available. Estimates only, not battery protection or charger control.</footer>
-</main><script>
-'use strict';
-const $=id=>document.getElementById(id), ids=['voltage','manual','load','dod','eff','chargeMethod','amps','batWatts','sourceW','srcV','srcA','pf','house','conversion','limit','chargeV','target','chargeEff','taper','health','idle'];
-const defaults=Object.fromEntries(ids.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]));
-let tab='run', socMode='load', voltageByMode={load:'48.24',rest:'49.74'}, modes={ac:{method:'amps',chargeV:'58.4',amps:'16',batWatts:'1100',sourceW:'1500',srcV:'230',srcA:'7',house:'500',pf:'95'},pv:{method:'source',chargeV:'54.4',amps:'12',batWatts:'600',sourceW:'915',srcV:'190',srcA:'4.8',house:'302',pf:'100'}};
-const modeFields=['amps','batWatts','sourceW','srcV','srcA','house','pf','chargeV'];
-function modeSave(){if(tab==='run')return;let m=modes[tab];m.method=$('chargeMethod').value;for(const k of modeFields)m[k]=$(k).value;}
-function modeLoad(){if(tab==='run')return;let m=modes[tab];$('chargeMethod').value=m.method;for(const k of modeFields)$(k).value=m[k];}
-function store(){modeSave();try{localStorage.setItem('battery-run-v1',JSON.stringify({tab,socMode,modes,voltageByMode,values:Object.fromEntries(ids.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]))}));}catch(e){}}
-try{let a=JSON.parse(localStorage.getItem('battery-run-v1')||'null');if(a){if(['run','ac','pv'].includes(a.tab))tab=a.tab;if(['load','rest','manual'].includes(a.socMode))socMode=a.socMode;for(const id of ids){if(a.values&&id in a.values){if($(id).type==='checkbox')$(id).checked=!!a.values[id];else if(id!=='voltage')$(id).value=a.values[id];}}if(a.voltageByMode){for(const k of ['load','rest']){const v=Number(a.voltageByMode[k]);if(a.voltageByMode[k]!==''&&Number.isFinite(v)&&v>=40&&v<=52)voltageByMode[k]=String(v);}}else if(socMode!=='manual'&&a.values&&a.values.voltage!==''&&Number.isFinite(Number(a.values.voltage))&&Number(a.values.voltage)>=40&&Number(a.values.voltage)<=52){voltageByMode[socMode]=String(Number(a.values.voltage));}if(a.values&&a.values.chargeV!==undefined){for(const k of ['ac','pv'])modes[k].chargeV=a.values.chargeV;}if(a.modes){for(const k of ['ac','pv'])if(a.modes[k])Object.assign(modes[k],a.modes[k]);}}}catch(e){}
-$('voltage').value=voltageByMode[socMode==='rest'?'rest':'load'];
-const n=id=>{const el=$(id);if(el.value.trim()===''||!el.validity.valid)return NaN;return Number(el.value)}, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-const loaded=[[42,0],[44.16,25],[46.32,50],[48.24,75],[50.4,100]], rested=[[45.43,0],[46.03,10],[46.63,20],[47.26,30],[47.83,40],[48.41,50],[48.96,60],[49.49,70],[49.99,80],[50.47,90],[50.93,100]];
-function interp(v,curve){if(!Number.isFinite(v))return NaN;if(v<=curve[0][0])return 0;for(let i=1;i<curve.length;i++){let [x,y]=curve[i],[a,b]=curve[i-1];if(v<=x)return b+(v-a)*(y-b)/(x-a);}return 100;}
-function time(h){if(!Number.isFinite(h))return 'Not available';if(h<=0)return '0 min';if(h>=1000)return '> 1,000 h';let m=Math.round(h*60);return m<1?'< 1 min':m<60?`${m} min`:`${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`;}
-const set=(id,v)=>$(id).textContent=v, show=(id,on)=>$(id).hidden=!on, fmt=(x,d=1)=>Number.isFinite(x)?x.toFixed(d):'—';
-function result(hero,sub,l1,v1,l2,v2,w=''){set('hero',hero);set('resultSub',sub);set('m1Label',l1);set('m1',v1);set('m2Label',l2);set('m2',v2);set('resultWarning',w);show('resultWarning',!!w);}
-const loadOptions=[[100,'100 W','Very light'],[300,'300 W','Light'],[500,'500 W','Overnight'],[800,'800 W','Busy house'],[1500,'1.5 kW','Heavy'],[2000,'2 kW','Water pump']];
-const presetOptions={
- house:[[0,'0 W','No load'],...loadOptions],
- health:[[100,'100%','Rated capacity'],[90,'90%','Slight loss'],[80,'80%','Reduced'],[60,'60%','Degraded'],[40,'40%','Severe loss'],[20,'20%','Very low']],
- idle:[[0,'0 W','Not added'],[25,'25 W','Low'],[50,'50 W','Medium'],[75,'75 W','High'],[100,'100 W','Very high']],
- amps:[[5,'5 A','Slow'],[10,'10 A','Light'],[15,'15 A','Moderate'],[20,'20 A','Bulk'],[22,'22 A','Reference'],[25,'25 A','Above guidance']],
- target:[[50,'50%','Half'],[75,'75%','High'],[80,'80%','Bulk target'],[90,'90%','Near full'],[100,'100%','Full']],
- chargeEff:[[70,'70%','Low'],[80,'80%','Fair'],[90,'90%','Default'],[95,'95%','High'],[100,'100%','Ideal']],
- conversion:[[70,'70%','Low'],[80,'80%','Fair'],[90,'90%','Default'],[95,'95%','High'],[99,'99%','Near ideal']],
- pf:[[50,'50%','Low'],[75,'75%','Fair'],[90,'90%','High'],[95,'95%','Default'],[100,'100%','Unity']]
-};
-function makePresets(id,options){const grid=$(id+'Presets');grid.textContent='';for(const [value,title,desc] of options){const b=document.createElement('button');b.type='button';b.dataset.preset=id;b.dataset.value=value;b.setAttribute('aria-pressed','false');const strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=title;small.textContent=desc;b.append(strong,small);grid.append(b);}}
-for(const [id,options] of Object.entries(presetOptions))makePresets(id,options);
-function updatePresets(){document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(n(b.dataset.preset)===Number(b.dataset.value))));}
-function voltageGuidance(v,soc,valid){const hint=$('voltageHint');let level='',detail='';if(!valid){level='Check voltage';detail='Enter a valid pre-charge reading.';}else if(soc>=95){level='Very high / near full';detail='High estimated charge.';}else if(soc>=75){level='High voltage';detail='Plenty of charge estimated.';}else if(soc>=50){level='Medium voltage';detail='Approaching the usual daily reserve.';}else if(soc>=25){level='Low voltage';detail='Below the usual 50% reserve. Recharge soon.';}else{level='Very low voltage';detail='Recharge promptly; avoid deep discharge.';}hint.classList.toggle('low',!valid||soc<50);hint.textContent='';const strong=document.createElement('strong');strong.textContent=level;hint.append(strong,document.createTextNode(' · '+detail));set('voltageGuide',socMode==='load'?'Under load: high ≥48.24 V; medium 46.32–48.24 V; low below 46.32 V; very low below 44.16 V. Heavy loads pull voltage down.':'Resting: high ≥49.74 V; medium 48.41–49.74 V; low below 48.41 V; very low below about 46.95 V.');}
-function render(){
- updatePresets();
- document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));document.querySelectorAll('[data-soc]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.soc===socMode)));
- show('runPanel',tab==='run');show('chargePanel',tab!=='run');show('voltageField',socMode!=='manual');show('manualField',socMode==='manual');
- for(const id of ['dod','eff','health','target','chargeEff','conversion','pf'])set(id+'Out',$(id).value+'%');set('voltageOut',fmt(n('voltage'),2)+' V');set('manualOut',n('manual')+'%');show('rateField',tab==='run');
- let v=n('voltage'), soc=socMode==='manual'?n('manual'):interp(v,socMode==='load'?loaded:rested), validSoc=Number.isFinite(soc);
- // Voltage on charge is deliberately not interpreted as full.
- if(socMode!=='manual'&&v>52) {soc=NaN;validSoc=false;}
- set('soc',validSoc?Math.round(soc)+'%':'—');$('socFill').style.width=(validSoc?soc:0)+'%';$('reserveMarker').style.left=(100-n('dod'))+'%';$('reserveMarker').hidden=tab!=='run';
- let sn=socMode==='manual'?'Manual SoC overrides the voltage estimate.':socMode==='rest'?'Approximate SoC. Rest the battery for at least 6 hours, preferably 24, without charging or discharging.':'Approximate SoC. Heavy loads can make the battery voltage and estimated charge appear lower.';
- if(socMode!=='manual'&&v>52)sn='Voltage too high for discharge/rest estimation. Use a pre-charge reading or manual SoC.';else if(socMode==='rest'&&v<46.03)sn+=' Below 10% is extrapolated; recharge promptly.';else if(socMode==='load'&&v<42)sn+=' Below the reference range; do not continue discharging.';
- set('socNote',sn);if(socMode!=='manual')voltageGuidance(v,soc,validSoc);let cap=220*n('health')/100, eta=n('eff')/100, floor=100-n('dod');
- set('reserveNote',`Reserve: ${floor}% SoC. Only charge above this reserve is counted as available.`);show('dodWarning',n('dod')>50);set('dodWarning',n('dod')>=80?'Very deep discharge can severely shorten battery life. The inverter may cut out much earlier.':'More than 50% DoD can shorten battery life.');
- if(tab==='run'){
- set('resultLabel','Estimated backup remaining');let load=n('load'), idle=n('idle');set('loadHint',!Number.isFinite(load)?'Enter a load from 0 to 6,200 W.':load<400?'Light load: a few small appliances.':load<1000?'Medium load: typical household use.':'Heavy load: expect greater voltage sag and reduced runtime.');let draw=(load/eta+idle)/48, usable=validSoc?Math.max(0,soc-floor)/100:NaN;
- const k=1.15, factor=Number.isFinite(draw)&&Number.isFinite(cap)&&draw>0?Math.min(1,Math.pow((cap/20)/draw,k-1)):1;
- const rateValid=Number.isFinite(draw)&&Number.isFinite(cap);
- set('rateLabel',!rateValid?'Enter valid discharge settings':draw===0?'No discharge':load<400?'Light load':load<1000?'Medium load':'Heavy load');
- set('rateDetail',rateValid?fmt(draw)+' A battery draw · '+Math.round((1-factor)*100)+'% estimated capacity reduction from discharge speed.':'Enter load, efficiency, health and idle draw to calculate.');
- if(!validSoc||![draw,cap,eta,floor].every(Number.isFinite)){result('Check inputs','Enter a valid SoC and load.','Usable AC energy','—','Battery draw','—');return;}
- let hours=draw>0?cap*usable*factor/draw:NaN;
- let energy=draw>0?hours*load/1000:cap*48*usable*eta/1000;
- let warn=usable===0?'Selected reserve already reached. Recharge rather than continue discharging.':draw===0?'No drain entered. Set load or inverter idle consumption to estimate runtime.':load>1500?'High load: voltage sag and the inverter cutoff can substantially shorten this estimate.':'';
- result(usable===0?'0 min':draw===0?'No load':time(hours),`To ${floor}% SoC reserve · ${Math.round(usable*100)}% of effective capacity available`,'Usable AC energy',fmt(energy,2)+' kWh','Battery draw',fmt(draw)+' A',warn);return;
- }
- set('resultLabel',tab==='ac'?'Estimated AC recharge time':'Estimated solar recharge time');set('chargeTitle',tab==='ac'?'AC charge inputs':'Solar charge inputs');
- let method=$('chargeMethod').value, source=method==='source'||method==='vi';show('ampsField',method==='amps');show('wattsField',method==='watts');show('sourceFields',source);show('sourceWField',method==='source');show('viFields',method==='vi');show('pfField',method==='vi'&&tab==='ac');show('chargeVField',true);
- set('sourceWLabel',tab==='ac'?'Total grid/generator input power':'PV array power (actual)');set('srcVLabel',tab==='ac'?'AC input voltage':'PV input voltage');set('srcALabel',tab==='ac'?'AC input current':'PV input current');
- let amps,raw,volts=n('chargeV'), sourcePower,loadDraw,limit=n('limit');
- if(method==='amps')amps=n('amps');else if(method==='watts')amps=n('batWatts')/volts;else{sourcePower=method==='source'?n('sourceW'):n('srcV')*n('srcA')*(tab==='ac'?n('pf')/100:1);let load=n('house');loadDraw=tab==='pv'?load/eta+n('idle'):load;raw=(sourcePower-loadDraw)*n('conversion')/100;amps=Math.min(limit,Math.max(0,raw)/volts);}
- let target=n('target'), efficiency=n('chargeEff')/100, need=validSoc?Math.max(0,target-soc)/100*cap:NaN;
- set('chargeNote',method==='amps'||method==='watts'?'Direct battery readings already account for house load. Voltage × amps gives charging watts; amps determine how fast Ah are restored.':tab==='pv'?'PV first supplies the entered AC load (including inverter losses and any added idle draw), then surplus charges the battery. Enter only the load supplied by PV if grid power is also present. Solar power varies throughout the day.':'AC assumes steady grid/generator power and that the entered household load is supplied by it.');
- const power=amps*volts;set('chargePower',Number.isFinite(power)?fmt(power,0)+' W into battery':'Check charging inputs');set('powerDetail',source?(Number.isFinite(power)?`${fmt(sourcePower,0)} W source − ${fmt(loadDraw,0)} W load draw = ${fmt(Math.max(0,sourcePower-loadDraw),0)} W surplus before charger losses and current limit.`:'Enter valid source, load, efficiency and voltage readings.'):(Number.isFinite(power)?`${fmt(volts)} V × ${fmt(amps)} A = ${fmt(power,0)} W. House load is already excluded.`:'Enter valid battery voltage and current.'));
- if(!validSoc||!Number.isFinite(amps)||!Number.isFinite(volts)||!Number.isFinite(need)||!Number.isFinite(efficiency)||(tab==='pv'&&source&&!Number.isFinite(eta))){result('Check inputs','Use a valid pre-charge SoC and inverter readings.','Battery charge','—','Capacity to restore','—');return;}
- let warnings=[];if(amps>22.01)warnings.push('Above 22A manufacturer guidance for a 220Ah bank. Verify your exact model and charger setting.');if(source&&raw<=0)warnings.push('Source power is not enough for the entered load; no net charging.');else if(amps<=0&&need>0)warnings.push('No charging current available.');if(tab==='pv')warnings.push('Time is equivalent steady-sun charging time, not a clock-time promise.');if(volts>=57.6&&need>0&&method==='amps')warnings.push('High charging voltage: current may already be tapering. Voltage alone does not establish full charge.');
- let slow=cap*Math.max(0,target-Math.max(80,soc))/100, normal=Math.max(0,need-slow), ideal=amps>0?need/(amps*efficiency):NaN, estimate=amps>0?(normal+slow*($('taper').checked?2:1))/(amps*efficiency):NaN;
- let headline=need===0?'0 min':amps<=0?'No charging':time(estimate);let sub=need===0?'Target already reached.':amps<=0?'Increase available charging power or reduce household load.':`To ${target}% SoC · ${$('taper').checked?'with estimated absorption taper':'constant-current estimate'}${$('taper').checked&&slow>0?' · ideal '+time(ideal):''}`;
- result(headline,sub,'Net battery charge',fmt(amps)+' A','Capacity to restore',fmt(need)+' Ah',warnings.join(' '));
-}
-for(const id of ids)$(id).addEventListener('input',()=>{if(id==='voltage'&&socMode!=='manual')voltageByMode[socMode]=$(id).value;render();store();});
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{modeSave();tab=b.dataset.tab;modeLoad();render();store();}));document.querySelectorAll('[data-soc]').forEach(b=>b.addEventListener('click',()=>{socMode=b.dataset.soc;if(socMode!=='manual')$('voltage').value=voltageByMode[socMode];render();store();}));document.addEventListener('click',event=>{const b=event.target.closest('button[data-preset]');if(!b)return;$(b.dataset.preset).value=b.dataset.value;render();store();});
-$('reset').addEventListener('click',()=>{try{localStorage.removeItem('battery-run-v1')}catch(e){};location.reload();});
-modeLoad();render();
-</script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark" />
+    <title>Battery Run 1.3</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Battery Run</h1>
+          <small>Sumry 6.2 kW · Star Plus tubular</small>
+        </div>
+        <span class="tag">48V / 220Ah</span>
+      </header>
+      <nav class="tabs" aria-label="Calculator mode">
+        <button type="button" data-tab="run" aria-selected="true">
+          Runtime</button
+        ><button type="button" data-tab="ac" aria-selected="false">
+          AC charge</button
+        ><button type="button" data-tab="pv" aria-selected="false">
+          Solar charge
+        </button>
+      </nav>
+      <section class="result" aria-live="polite" aria-atomic="true">
+        <div id="resultLabel" class="eyebrow">Estimated backup remaining</div>
+        <div id="hero" class="hero">...</div>
+        <div id="resultSub" class="note"></div>
+        <div class="metrics">
+          <div>
+            <small id="m1Label">Usable AC energy</small
+            ><strong id="m1">...</strong>
+          </div>
+          <div>
+            <small id="m2Label">Battery draw</small><strong id="m2">...</strong>
+          </div>
+        </div>
+        <div id="resultWarning" class="warn" hidden></div>
+      </section>
+      <section class="panel">
+        <h2>Current battery charge</h2>
+        <div class="choices" aria-label="State of charge source">
+          <button type="button" data-soc="load" aria-pressed="true">
+            Discharging</button
+          ><button type="button" data-soc="rest" aria-pressed="false">
+            Resting</button
+          ><button type="button" data-soc="manual" aria-pressed="false">
+            Known %
+          </button>
+        </div>
+        <div id="voltageField" class="range">
+          <label for="voltage"
+            >Battery voltage <output id="voltageOut"></output></label
+          ><input
+            id="voltage"
+            type="range"
+            min="40"
+            max="52"
+            step="0.01"
+            value="48.24"
+          />
+          <div class="ends">
+            <span>40 V · very low</span><span>52 V · high</span>
+          </div>
+          <div id="voltageHint" class="hint voltageHint"></div>
+          <p id="voltageGuide" class="hint"></p>
+          <small
+            >Use battery voltage before charging, not PV or charging
+            voltage.</small
+          >
+        </div>
+        <div id="manualField" class="range" hidden>
+          <label for="manual"
+            >Known state of charge <output id="manualOut"></output></label
+          ><input
+            id="manual"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="75"
+          />
+          <div class="ends">
+            <span>0% · empty</span><span>100% · full</span>
+          </div>
+        </div>
+        <div class="socLine">
+          <small>Estimated state of charge</small><strong id="soc">75%</strong>
+        </div>
+        <div class="track" role="presentation">
+          <div id="socFill"></div>
+          <i id="reserveMarker"></i>
+        </div>
+        <div class="ends"><span>0% empty</span><span>100% full</span></div>
+        <p id="socNote" class="note"></p>
+      </section>
+      <section id="runPanel" class="panel">
+        <h2>Discharge settings</h2>
+        <div class="field">
+          <label for="load">Average AC appliance load</label>
+          <div class="unit">
+            <input
+              id="load"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              max="6200"
+              step="any"
+              value="500"
+            /><span>W</span>
+          </div>
+          <p id="loadHint" class="hint"></p>
+        </div>
+        <div class="range">
+          <label for="dod"
+            >Maximum depth of discharge <output id="dodOut"></output></label
+          ><input
+            id="dod"
+            type="range"
+            min="20"
+            max="100"
+            step="1"
+            value="50"
+          />
+          <div class="ends">
+            <span>20% · shallow</span><span>100% · deep</span>
+          </div>
+        </div>
+        <div id="dodWarning" class="warn" hidden></div>
+        <div class="range">
+          <label for="eff"
+            >Inverter efficiency <output id="effOut"></output></label
+          ><input id="eff" type="range" min="80" max="99" step="1" value="90" />
+          <div class="ends">
+            <span>80% · more losses</span><span>99% · fewer losses</span>
+          </div>
+        </div>
+        <p id="reserveNote" class="note"></p>
+      </section>
+      <section id="chargePanel" class="panel" hidden>
+        <h2 id="chargeTitle">AC charge inputs</h2>
+        <div class="field">
+          <label for="chargeMethod">Inverter reading available</label
+          ><select id="chargeMethod">
+            <option value="amps">
+              Battery charging voltage + current (V / A)
+            </option>
+            <option value="watts">Battery charging power (W)</option>
+            <option value="source">Source power (W)</option>
+            <option value="vi">Source voltage × current</option>
+          </select>
+        </div>
+        <div id="ampsField" class="field">
+          <label for="amps">Net DC current into battery</label>
+          <div
+            class="presetGrid"
+            id="ampsPresets"
+            role="group"
+            aria-label="Charging current presets"
+          ></div>
+          <span class="customLabel">Or enter the actual charging current</span>
+          <div class="unit">
+            <input
+              id="amps"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              max="120"
+              step="any"
+              value="22"
+            /><span>A</span>
+          </div>
+          <small
+            >Enter the amps shown beside the battery icon, not grid or PV
+            current. Use a representative bulk-stage current for a full recharge
+            estimate.</small
+          >
+        </div>
+        <div id="wattsField" class="field" hidden>
+          <label for="batWatts">Net DC power into battery</label>
+          <div class="unit">
+            <input
+              id="batWatts"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              max="7500"
+              step="any"
+              value="1100"
+            /><span>W</span>
+          </div>
+        </div>
+        <div id="sourceFields" hidden>
+          <div id="sourceWField" class="field">
+            <label id="sourceWLabel" for="sourceW">Total source power</label>
+            <div class="unit">
+              <input
+                id="sourceW"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="15000"
+                step="any"
+                value="915"
+              /><span>W</span>
+            </div>
+          </div>
+          <div id="viFields" class="row" hidden>
+            <div class="field">
+              <label id="srcVLabel" for="srcV">Source voltage</label>
+              <div class="unit">
+                <input
+                  id="srcV"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  max="600"
+                  step="any"
+                  value="190"
+                /><span>V</span>
+              </div>
+            </div>
+            <div class="field">
+              <label id="srcALabel" for="srcA">Source current</label>
+              <div class="unit">
+                <input
+                  id="srcA"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  max="100"
+                  step="any"
+                  value="4.8"
+                /><span>A</span>
+              </div>
+            </div>
+          </div>
+          <div id="pfField" class="range" hidden>
+            <label for="pf"
+              >AC input power factor <output id="pfOut"></output
+            ></label>
+            <div
+              class="presetGrid"
+              id="pfPresets"
+              role="group"
+              aria-label="pf presets"
+            ></div>
+            <span class="customLabel">Or enter an exact value</span>
+            <div class="unit">
+              <input
+                id="pf"
+                type="number"
+                inputmode="decimal"
+                min="50"
+                max="100"
+                step="1"
+                value="95"
+              /><span>%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="house">AC load supplied by this source (W)</label>
+            <div
+              class="presetGrid"
+              id="housePresets"
+              role="group"
+              aria-label="House load presets"
+            ></div>
+            <span class="customLabel">Or enter an exact wattage</span>
+            <div class="unit">
+              <input
+                id="house"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="6200"
+                step="any"
+                value="302"
+              /><span>W</span>
+            </div>
+          </div>
+          <div class="range">
+            <label for="conversion"
+              >Source-to-battery conversion efficiency
+              <output id="conversionOut"></output
+            ></label>
+            <div
+              class="presetGrid"
+              id="conversionPresets"
+              role="group"
+              aria-label="conversion presets"
+            ></div>
+            <span class="customLabel">Or enter an exact value</span>
+            <div class="unit">
+              <input
+                id="conversion"
+                type="number"
+                inputmode="decimal"
+                min="70"
+                max="99"
+                step="1"
+                value="90"
+              /><span>%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="limit">Configured battery charging limit</label>
+            <div class="unit">
+              <input
+                id="limit"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="120"
+                step="any"
+                value="22"
+              /><span>A</span>
+            </div>
+          </div>
+        </div>
+        <div id="chargeVField" class="field" hidden>
+          <label for="chargeV">Battery charging voltage (DC)</label>
+          <div class="unit">
+            <input
+              id="chargeV"
+              type="number"
+              inputmode="decimal"
+              min="40"
+              max="62"
+              step="any"
+              value="54.4"
+            /><span>V</span>
+          </div>
+          <small
+            >Enter voltage beside the battery icon while charging. This is not
+            your starting SoC voltage.</small
+          >
+        </div>
+        <div id="chargePowerBreakdown" class="voltageHint" aria-live="polite">
+          <strong id="chargePower"></strong>
+          <p class="hint" id="powerDetail"></p>
+        </div>
+        <div class="range">
+          <label for="target"
+            >Target state of charge <output id="targetOut"></output
+          ></label>
+          <div
+            class="presetGrid"
+            id="targetPresets"
+            role="group"
+            aria-label="target presets"
+          ></div>
+          <span class="customLabel">Or enter an exact value</span>
+          <div class="unit">
+            <input
+              id="target"
+              type="number"
+              inputmode="decimal"
+              min="20"
+              max="100"
+              step="1"
+              value="100"
+            /><span>%</span>
+          </div>
+        </div>
+        <div class="range">
+          <label for="chargeEff"
+            >Battery charge (Ah) efficiency <output id="chargeEffOut"></output
+          ></label>
+          <div
+            class="presetGrid"
+            id="chargeEffPresets"
+            role="group"
+            aria-label="chargeEff presets"
+          ></div>
+          <span class="customLabel">Or enter an exact value</span>
+          <div class="unit">
+            <input
+              id="chargeEff"
+              type="number"
+              inputmode="decimal"
+              min="70"
+              max="100"
+              step="1"
+              value="90"
+            /><span>%</span>
+          </div>
+        </div>
+        <label class="inlineCheck"
+          ><input id="taper" type="checkbox" checked /> Allow for slower
+          charging near full (use bulk current)</label
+        ><small
+          >For a reading already in absorption (for example 58.4 V), current may
+          be falling. A single live reading cannot reliably predict the
+          remaining time; the taper option assumes a representative bulk
+          current.</small
+        >
+        <p id="chargeNote" class="note"></p>
+      </section>
+      <details>
+        <summary>Battery health & advanced assumptions</summary>
+        <div class="range">
+          <label for="health"
+            >Battery health (remaining capacity) <output id="healthOut"></output
+          ></label>
+          <div
+            class="presetGrid"
+            id="healthPresets"
+            role="group"
+            aria-label="health presets"
+          ></div>
+          <small
+            >How much energy the batteries can still store when fully
+            charged.</small
+          ><span class="customLabel">Or enter an exact value</span>
+          <div class="unit">
+            <input
+              id="health"
+              type="number"
+              inputmode="decimal"
+              min="20"
+              max="100"
+              step="1"
+              value="100"
+            /><span>%</span>
+          </div>
+        </div>
+        <div id="rateField" class="field">
+          <h2>Discharge speed · automatic</h2>
+          <div class="voltageHint" aria-live="polite">
+            <strong id="rateLabel"></strong>
+            <p id="rateDetail" class="hint"></p>
+          </div>
+          <div class="hint">
+            Light: 0–399 W · Medium: 400–999 W · Heavy: 1,000 W and above. The
+            estimate automatically adjusts to actual battery current. No setting
+            needed.
+          </div>
+        </div>
+        <div class="field">
+          <label for="idle">Additional inverter idle draw (DC)</label>
+          <div
+            class="presetGrid"
+            id="idlePresets"
+            role="group"
+            aria-label="Idle draw presets"
+          ></div>
+          <span class="customLabel">Or enter measured idle draw</span>
+          <div class="unit">
+            <input
+              id="idle"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              max="250"
+              step="any"
+              value="0"
+            /><span>W</span>
+          </div>
+          <small>Set only if not already included in efficiency.</small>
+        </div>
+        <button id="reset" class="reset">Reset saved settings</button>
+      </details>
+      <details>
+        <summary>How estimates work</summary>
+        <p class="note">
+          <strong>Runtime:</strong> Counts the charge above your chosen reserve,
+          then accounts for battery health, inverter losses and faster draining
+          under heavy loads.
+        </p>
+        <p class="note">
+          <strong>Battery charge:</strong> Voltage gives an approximate
+          percentage. Heavy loads lower the reading. Rest for at least 6 hours
+          for a resting reading; do not use charging voltage.
+        </p>
+        <p class="note">
+          <strong>Recharge:</strong> Uses net charging current and the charge
+          needed. The final part of charging is slower. Solar time assumes
+          steady sunlight.
+        </p>
+        <p class="note">
+          Based on a 48V 220Ah bank, generic flooded lead-acid voltage curves
+          and an assumed C20 rating and Peukert exponent of 1.15. Actual runtime
+          may be shorter.
+        </p>
+      </details>
+      <footer>
+        Offline calculator · Inputs stay on this device where local storage is
+        available. Estimates only, not battery protection or charger control.
+      </footer>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

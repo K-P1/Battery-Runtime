@@ -1,11 +1,14 @@
 <!-- Path: README.md | Purpose: Standalone Battery Run source and rebuild instructions | Last changed: 2026-12-25, document v1.3 manual development -->
+
 # Battery Run v1.3
 
 Standalone, offline battery runtime and charging calculator for a 48V 220Ah lead-acid battery bank. This archive contains the complete editable source of the v1.3 APK, not a patch to Aether.
 
 ## Files
 
-- `index.html`: all app HTML, CSS and JavaScript, including runtime, state-of-charge, AC charging, solar charging and saved settings.
+- `index.html`: app markup and content.
+- `style.css`: app styling and responsive layout.
+- `app.js`: runtime, state-of-charge, AC charging, solar charging and saved-settings logic.
 - `build.py`: original SDK-free Android build script; generates the binary Android manifest and DEX WebView wrapper, packages the HTML, and signs the APK using JDK command-line tools and Python cryptography.
 - `test.py`: original browser regression tests using Playwright and Chromium.
 - `requirements.txt`: Python dependency versions used for this package.

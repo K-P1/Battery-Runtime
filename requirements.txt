@@ -1,0 +1,5 @@
+# Path: requirements.txt
+# Purpose: Python dependencies for building and testing Battery Run
+# Last changed: 2026-12-25, record versions used for v1.3
+cryptography==46.0.4
+playwright==1.57.0
